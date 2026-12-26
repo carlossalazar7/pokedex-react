@@ -1,0 +1,20 @@
+/* El texto de cada tipo cumple el contraste AA (4,5:1) sobre su fondo y sobre blanco. */
+[data-type] { --type-color: #575757; --type-tint: #f4f4f4; }
+[data-type='normal'] { --type-color: #656559; --type-tint: #e7e7e3; }
+[data-type='fighting'] { --type-color: #a8322a; --type-tint: #f8d5d0; }
+[data-type='flying'] { --type-color: #32679a; --type-tint: #d7e9f7; }
+[data-type='poison'] { --type-color: #8a3a93; --type-tint: #ecd9f2; }
+[data-type='ground'] { --type-color: #815a16; --type-tint: #f3e0ba; }
+[data-type='rock'] { --type-color: #6c6028; --type-tint: #e9e1bf; }
+[data-type='bug'] { --type-color: #586c0f; --type-tint: #e3ecb4; }
+[data-type='ghost'] { --type-color: #5f4a8b; --type-tint: #ddd8ee; }
+[data-type='steel'] { --type-color: #506474; --type-tint: #d8e3ea; }
+[data-type='fire'] { --type-color: #a83d10; --type-tint: #ffd8c2; }
+[data-type='water'] { --type-color: #2360b2; --type-tint: #cfe3fb; }
+[data-type='grass'] { --type-color: #2c7131; --type-tint: #cfecd0; }
+[data-type='electric'] { --type-color: #7f6100; --type-tint: #ffe98a; }
+[data-type='psychic'] { --type-color: #b4275a; --type-tint: #ffd6e0; }
+[data-type='ice'] { --type-color: #1d707b; --type-tint: #cdeff0; }
+[data-type='dragon'] { --type-color: #4b3bc2; --type-tint: #dcdaf7; }
+[data-type='dark'] { --type-color: #4f4038; --type-tint: #ded8d4; }
+[data-type='fairy'] { --type-color: #a4367d; --type-tint: #fbd8ec; }

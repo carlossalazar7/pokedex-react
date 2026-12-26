@@ -1,0 +1,30 @@
+.lens {
+  display: block;
+  flex: none;
+  width: var(--lens-size, 1.625rem);
+  height: var(--lens-size, 1.625rem);
+}
+
+.brand {
+  --lens-shell: var(--color-ink);
+  --lens-glass: var(--color-accent);
+}
+
+.muted {
+  --lens-shell: var(--color-border-strong);
+  --lens-glass: var(--color-border-strong);
+}
+
+.shell {
+  fill: var(--color-surface);
+  stroke: var(--lens-shell);
+  stroke-width: 2;
+}
+
+.glass {
+  fill: var(--lens-glass);
+}
+
+.glint {
+  fill: var(--color-surface);
+}

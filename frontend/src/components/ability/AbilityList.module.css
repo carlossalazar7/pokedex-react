@@ -1,0 +1,56 @@
+.list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* El identificador se ve arriba, pero el lector de pantalla lee antes el nombre. */
+.list a {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+  gap: 0.75rem;
+  height: 100%;
+  min-height: 7rem;
+  padding: 1rem;
+  border-radius: 1.25rem;
+  background: var(--color-muted);
+  color: var(--color-ink);
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.id {
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-small);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .list a:hover {
+    background: var(--color-muted-strong);
+  }
+}
+
+@media (width >= 44rem) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .list a {
+    padding: 1.25rem;
+  }
+}
+
+@media (width >= 52rem) {
+  .list a {
+    font-size: 1.25rem;
+  }
+}

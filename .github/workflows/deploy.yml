@@ -1,0 +1,108 @@
+name: CI y despliegue en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Un despliegue en curso nunca se corta a medias; las comprobaciones de un PR, sí.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 22
+
+jobs:
+  backend:
+    name: Backend · comprobaciones
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Comprobar tipos
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Tests, cobertura mínima y contrato OpenAPI
+        run: npm test
+      - name: Compilar
+        run: npm run build
+
+  frontend:
+    name: Front-End · comprobaciones y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tests
+        run: npm test -- --run
+      - name: Comprobar tipos y compilar
+        run: npm run build
+        env:
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # Sin esta variable, el historial usa el modo demostración.
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      # Pages sirve 404.html en las rutas que no son archivos.
+      - name: Preparar los enlaces directos
+        run: cp dist/index.html dist/404.html
+      - name: Guardar el sitio para publicarlo
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend/dist
+
+  deploy:
+    name: Publicar en GitHub Pages
+    needs: [backend, frontend]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar
+        id: deployment
+        uses: actions/deploy-pages@v5
+      # Una ruta base equivocada deja la página en blanco sin que falle el despliegue.
+      - name: Comprobar el sitio publicado
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          page=$(curl --fail --silent --show-error --location --retry 5 --retry-delay 5 --retry-all-errors "$PAGE_URL")
+          script=$(grep -oE 'src="[^"]+\.js"' <<< "$page" | head -n 1 | cut -d '"' -f 2)
+          test -n "$script"
+          origin=$(cut -d / -f 1-3 <<< "$PAGE_URL")
+          curl --fail --silent --show-error --output /dev/null --retry 5 --retry-delay 5 --retry-all-errors "$origin$script"
+          curl --silent --show-error "${PAGE_URL%/}/historial" | grep --quiet 'id="root"'
+          echo "Sitio publicado y accesible: $PAGE_URL" >> "$GITHUB_STEP_SUMMARY"

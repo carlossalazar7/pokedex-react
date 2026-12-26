@@ -1,0 +1,63 @@
+.cards,
+.tiles,
+.rows,
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--grid-gap);
+}
+
+.cards {
+  grid-template-columns: var(--grid-cards);
+}
+
+.tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.block {
+  border-radius: var(--radius-card);
+  background: var(--color-muted);
+  animation: pulse 1.4s ease-in-out infinite alternate;
+}
+
+.cards .block {
+  aspect-ratio: 2 / 3;
+}
+
+.tiles .block {
+  height: 7rem;
+  border-radius: 1.25rem;
+}
+
+.rows .block {
+  height: 4rem;
+  border-radius: 1.25rem;
+}
+
+.detail .block {
+  height: 24rem;
+}
+
+.detail .block:first-child {
+  height: 35rem;
+  border-radius: var(--radius-hero);
+}
+
+@media (width >= 44rem) {
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (width >= 52rem) {
+  .cards .block {
+    aspect-ratio: 1;
+  }
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.55;
+  }
+}

@@ -1,0 +1,31 @@
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.25rem 3rem;
+}
+
+.heading h1 {
+  min-width: 0;
+}
+
+.heading p {
+  max-width: 40em;
+  color: var(--color-ink-soft);
+  font-size: 1rem;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+@media (width >= 44rem) {
+  .heading {
+    row-gap: 0.5rem;
+  }
+
+  .heading p {
+    margin-bottom: 0.5em;
+    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+    text-wrap: balance;
+  }
+}

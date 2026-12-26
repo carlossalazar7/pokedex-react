@@ -1,0 +1,451 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "En marcha",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Indica que el servicio está en marcha",
+        "tags": [
+          "Estado"
+        ]
+      }
+    },
+    "/api/users": {
+      "get": {
+        "operationId": "UsersController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Todos los usuarios",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserListResponseDto"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVER",
+                    "message": "Error interno del servidor."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Lista los usuarios, ordenados por username, con su número de búsquedas",
+        "tags": [
+          "Usuarios"
+        ]
+      }
+    },
+    "/api/searches": {
+      "get": {
+        "description": "Un usuario inexistente o una página fuera de rango devuelven `items` vacío, no un error.",
+        "operationId": "SearchesController_list",
+        "parameters": [
+          {
+            "name": "user",
+            "required": false,
+            "in": "query",
+            "description": "Username, correo o ID exactos, en ese orden de prioridad y sin distinguir mayúsculas. Sin él, el historial es el de todos.",
+            "schema": {
+              "example": "ash",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "name": "pageSize",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 15,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Una página del historial",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "message": "La paginación admite enteros entre 1 y 100."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVER",
+                    "message": "Error interno del servidor."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Historial de todos los usuarios o de uno, del más reciente al más antiguo",
+        "tags": [
+          "Búsquedas"
+        ]
+      },
+      "post": {
+        "description": "Hace falta `term`, `typeFilter` o los dos.",
+        "operationId": "SearchesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSearchDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "La búsqueda registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos no válidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "VALIDATION",
+                    "message": "Indica \"term\" o \"typeFilter\"."
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El cuerpo supera 10 kB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "TOO_LARGE",
+                    "message": "El cuerpo es demasiado grande."
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Fallo inesperado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponseDto"
+                },
+                "example": {
+                  "error": {
+                    "code": "SERVER",
+                    "message": "Error interno del servidor."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Registra una búsqueda y crea al usuario si es la primera",
+        "tags": [
+          "Búsquedas"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "API de historial de la Pokédex",
+    "description": "Guarda y consulta el historial de búsquedas de la Pokédex.\n\nTodos los errores tienen la forma `{ \"error\": { \"code\", \"message\" } }`. Una ruta o un método que no\nexisten responden 404 con el código `NOT_FOUND`.",
+    "version": "1.0.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "HealthResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ],
+            "example": "ok"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "UserResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 1
+          },
+          "username": {
+            "type": "string",
+            "example": "ash"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "ash@example.com",
+            "description": "`null` si no tiene."
+          },
+          "searchCount": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 3,
+            "description": "Búsquedas registradas."
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "searchCount"
+        ]
+      },
+      "UserListResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserResponseDto"
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ErrorDetailDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "VALIDATION",
+              "NOT_FOUND",
+              "TOO_LARGE",
+              "SERVER"
+            ],
+            "example": "VALIDATION"
+          },
+          "message": {
+            "type": "string",
+            "description": "Texto en español para mostrar a una persona.",
+            "example": "\"email\" no es válido."
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "ErrorResponseDto": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetailDto"
+          }
+        },
+        "required": [
+          "error"
+        ]
+      },
+      "SearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "example": 4
+          },
+          "username": {
+            "type": "string",
+            "example": "ash"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "example": "ash@example.com",
+            "description": "`null` si no tiene."
+          },
+          "term": {
+            "type": "string",
+            "example": "charizard",
+            "description": "Vacío si solo se filtró por tipo."
+          },
+          "typeFilter": {
+            "type": "string",
+            "nullable": true,
+            "example": "fire",
+            "description": "`null` si no se filtró."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "example": "2026-01-11T08:15:00.000Z",
+            "description": "ISO 8601 en UTC con milisegundos."
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "email",
+          "term",
+          "typeFilter",
+          "createdAt"
+        ]
+      },
+      "SearchPageResponseDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "De la más reciente a la más antigua.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SearchResponseDto"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "example": 8,
+            "description": "Registros en todas las páginas."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 1
+          },
+          "pageSize": {
+            "type": "integer",
+            "minimum": 1,
+            "example": 15
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "page",
+          "pageSize"
+        ]
+      },
+      "CreateSearchDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{3,30}$",
+            "example": "ash",
+            "description": "Se crea si no existe. No distingue mayúsculas."
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "example": "ash@example.com",
+            "description": "Solo se guarda si el usuario no tiene correo y no es de otro usuario."
+          },
+          "term": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "pikachu",
+            "description": "Nombre buscado. Se guarda en minúsculas. Obligatorio si falta `typeFilter`."
+          },
+          "typeFilter": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[A-Za-z-]{1,30}$",
+            "example": "electric",
+            "description": "Tipo de Pokémon. Se guarda en minúsculas. Obligatorio si falta `term`."
+          }
+        },
+        "required": [
+          "username"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,140 @@
+.box,
+.segment {
+  position: relative;
+  min-width: 0;
+}
+
+.box label,
+.segment label {
+  font-weight: 600;
+}
+
+.box input,
+.segment input,
+.segment select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  color: var(--color-ink);
+  font: inherit;
+  appearance: none;
+}
+
+.box {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.box label {
+  font-size: var(--font-size-small);
+}
+
+.box input {
+  height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 0.875rem;
+  background: var(--color-surface);
+}
+
+.box input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger);
+}
+
+.segment {
+  flex: 1 1 12.5rem;
+}
+
+.segment + .segment {
+  border-top: 1px solid var(--color-border);
+}
+
+.segment label {
+  position: absolute;
+  top: 0.625rem;
+  left: 1.125rem;
+  color: var(--color-ink-soft);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  pointer-events: none;
+}
+
+.segment input,
+.segment select {
+  height: 4rem;
+  padding: 1.625rem 1.125rem 0.375rem;
+  border: 0;
+  border-radius: calc(var(--radius-field) - 1px);
+  background: transparent;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.segment select {
+  padding-right: 3.25rem;
+  text-overflow: ellipsis;
+}
+
+.segment input:focus-visible,
+.segment select:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+.arrow {
+  --icon-size: 1.25rem;
+
+  position: absolute;
+  top: 1.4375rem;
+  right: 1.125rem;
+  pointer-events: none;
+}
+
+.error {
+  --icon-size: 1.25rem;
+
+  display: flex;
+  gap: 0.5rem;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.segment .error {
+  padding: 0.25rem 1.125rem 0.75rem;
+}
+
+@media (width >= 44rem) {
+  .segment + .segment {
+    border-top: 0;
+    border-left: 1px solid var(--color-border);
+  }
+
+  .segment label {
+    top: 0.8125rem;
+    left: 1.625rem;
+    font-size: 0.875rem;
+  }
+
+  .segment input,
+  .segment select {
+    height: 4.75rem;
+    padding: 1.875rem 1.625rem 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .segment select {
+    padding-right: 3.25rem;
+  }
+
+  .segment .error {
+    padding-inline: 1.625rem;
+  }
+
+  .arrow {
+    top: 1.75rem;
+    right: 1.5rem;
+  }
+}

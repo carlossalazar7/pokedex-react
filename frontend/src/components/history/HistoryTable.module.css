@@ -1,0 +1,114 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 1rem 0.5rem 0;
+  text-align: start;
+}
+
+.table th {
+  padding-block: 0 0.75rem;
+  border-bottom: 1px solid var(--color-border-strong);
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.table td {
+  height: 4rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.term {
+  font-size: 1.1875rem;
+  font-weight: 600;
+}
+
+.empty {
+  color: var(--color-ink-soft);
+  font-size: 1.0625rem;
+  font-weight: 400;
+}
+
+.date {
+  color: var(--color-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width >= 44rem) {
+  .table {
+    margin-top: 0.75rem;
+    table-layout: fixed;
+  }
+
+  .table th:nth-child(1),
+  .table th:nth-child(3) {
+    width: 20%;
+  }
+
+  .table th:nth-child(2) {
+    width: 36%;
+  }
+}
+
+@media (width < 44rem) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  /* Los encabezados siguen disponibles para el lector de pantalla. */
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table tbody tr {
+    display: grid;
+    grid-template: 'term type' auto 'user date' auto / minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.125rem 0.75rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .table tbody tr:first-child {
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .table td {
+    height: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .term {
+    grid-area: term;
+  }
+
+  .type {
+    grid-area: type;
+    justify-self: end;
+  }
+
+  .user {
+    grid-area: user;
+  }
+
+  .date {
+    grid-area: date;
+    justify-self: end;
+    font-size: var(--font-size-small);
+  }
+
+  .empty {
+    font-size: var(--font-size-small);
+  }
+}

@@ -1,0 +1,21 @@
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.summary {
+  color: var(--color-ink-soft);
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+@media (width >= 44rem) {
+  .results {
+    gap: 1rem;
+  }
+
+  .summary {
+    font-size: 1.0625rem;
+  }
+}
